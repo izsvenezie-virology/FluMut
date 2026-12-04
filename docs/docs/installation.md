@@ -23,11 +23,18 @@ Download the executable for your OS from the [latest FluMut release](https://git
 No installation is required.
 
 - [Windows](https://github.com/izsvenezie-virology/FluMut/releases/latest/download/FluMutGUI-Windows.exe)
-- [MacOS](https://github.com/izsvenezie-virology/FluMut/releases/latest/download/FluMutGUI-macOS)
+- MacOS: [Apple Silicon (M1, M2, M3, ...)](https://github.com/izsvenezie-virology/FluMut/releases/latest/download/FluMutGUI-macOS-AppleSilicon.zip) or [Intel](https://github.com/izsvenezie-virology/FluMut/releases/latest/download/FluMutGUI-macOS-Intel.zip)
 - [Linux](https://github.com/izsvenezie-virology/FluMut/releases/latest/download/FluMutGUI-Linux)
 
 {: .note}
-On Linux and MacOS you may need to make the downloaded file executable (`chmod +x FluMutGUI-Linux`) before launching it.
+On Linux you may need to make the downloaded file executable (`chmod +x FluMutGUI-Linux`) before launching it.
+
+{: .note}
+On MacOS, unzip the archive to get `FluMutGUI.app` (you can move it to your Applications folder).
+To check which version you need, open  > About This Mac: "Chip: Apple M..." means Apple Silicon, "Processor: Intel" means Intel.
+FluMutGUI is not signed with an Apple developer certificate, so the first time you open it macOS will block it.
+Go to System Settings > Privacy & Security, scroll down and click "Open Anyway" next to the FluMutGUI message.
+Alternatively, run `xattr -dr com.apple.quarantine /path/to/FluMutGUI.app` in the Terminal.
 
 ### With Pip
 

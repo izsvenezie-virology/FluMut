@@ -107,7 +107,15 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-15-intel, windows-latest]
+        include:
+          - os: ubuntu-22.04
+            asset: FluMutGUI-Linux
+          - os: windows-latest
+            asset: FluMutGUI-Windows
+          - os: macos-15
+            asset: FluMutGUI-macOS-AppleSilicon
+          - os: macos-15-intel
+            asset: FluMutGUI-macOS-Intel
     runs-on: ${{ matrix.os }}
 
     defaults:
@@ -132,25 +140,41 @@ jobs:
           pip install pyinstaller
           pip install ".[gui]"
       - name: Build with Pyinstaller
+        env:
+          ASSET: ${{ matrix.asset }}
         run: |
-          # PyInstaller's splash screen is not supported on macOS
-          splash=(--splash docs/images/flumut_splash.png)
+          common=(
+            --icon src/flumut/gui/resources/flumut_icon.ico
+            --add-data src/flumut/data/:flumut/data/
+            --add-data src/flumut/gui/resources/:flumut/gui/resources
+            --clean --noconfirm --windowed
+          )
+          mkdir -p release
           if [ "$RUNNER_OS" == "macOS" ]; then
-            splash=()
+            # Pillow converts the .ico icon to .icns.
+            # macOS gets an .app bundle: onedir is the layout PyInstaller supports
+            # for bundles, and the splash screen is not available on macOS.
             pip install pillow
+            python -m PyInstaller ./src/flumut/gui/__main__.py \
+              --name FluMutGUI \
+              --osx-bundle-identifier it.izsvenezie.flumutgui \
+              "${common[@]}" --onedir
+            # The .app is a directory: zip it with ditto to keep the bundle
+            # structure, symlinks and executable permissions intact.
+            ditto -c -k --sequesterRsrc --keepParent dist/FluMutGUI.app "release/$ASSET.zip"
+          else
+            python -m PyInstaller ./src/flumut/gui/__main__.py \
+              --name "$ASSET" \
+              --splash docs/images/flumut_splash.png \
+              "${common[@]}" --onefile
+            cp dist/"$ASSET"* release/
           fi
-          python -m PyInstaller ./src/flumut/gui/__main__.py \
-            --name FluMutGUI-$RUNNER_OS \
-            --icon src/flumut/gui/resources/flumut_icon.ico \
-            --add-data src/flumut/data/:flumut/data/ \
-            --add-data src/flumut/gui/resources/:flumut/gui/resources \
-            "${splash[@]}" \
-            --clean --noconfirm -w --onefile
+          ls -l release
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: executable-${{ runner.os }}
-          path: dist/
+          name: executable-${{ matrix.asset }}
+          path: release/
           if-no-files-found: error
 
   examples:
